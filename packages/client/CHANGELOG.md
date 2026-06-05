@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — 2026-06-05
+
+### Docs
+- Updated operation examples to use version suffixes such as `orders.getItem:v1`.
+
+### Changed
+- Bumped `@opencall/types` dependency to `^0.3.0`.
+
 ## 0.2.1 — 2026-05-29
 
 ### Fixed

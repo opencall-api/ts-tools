@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "@opencall/tools",
+      "name": "@opencall/ts-tools-monorepo",
       "devDependencies": {
         "@types/node": "^22",
         "typescript": "^5",
@@ -12,12 +12,12 @@
     },
     "packages/client": {
       "name": "@opencall/client",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "bin": {
         "opencall-codegen": "./dist/cli/codegen.js",
       },
       "dependencies": {
-        "@opencall/types": "^0.2.1",
+        "@opencall/types": "^0.3.0",
       },
       "peerDependencies": {
         "typescript": "^5",
@@ -25,13 +25,14 @@
     },
     "packages/server": {
       "name": "@opencall/server",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "bin": {
+        "opencall-generate-error-catalog": "./dist/cli/generate-error-catalog.js",
         "opencall-generate-ops": "./dist/cli/generate-ops.js",
         "opencall-generate-server-registry": "./dist/cli/generate-server-registry.js",
       },
       "dependencies": {
-        "@opencall/types": "^0.2.1",
+        "@opencall/types": "^0.3.0",
       },
       "devDependencies": {
         "zod": "^4.4.3",
@@ -43,7 +44,7 @@
     },
     "packages/types": {
       "name": "@opencall/types",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "devDependencies": {
         "zod": "^4.4.3",
       },

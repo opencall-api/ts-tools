@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-06-05
 
 ### Added
 - `ErrorEntry` and `ErrorsResponse` types for the `/.well-known/errors` response shape.
