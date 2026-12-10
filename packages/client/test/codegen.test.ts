@@ -12,7 +12,7 @@ const fixture: RegistryResponse = {
   endpoints: ["rpc"],
   operations: [
     {
-      op: "v1:orders.getItem",
+      op: "orders.getItem:v1",
       executionModel: "sync",
       sideEffecting: false,
       argsSchema: { type: "object", properties: { orderId: { type: "string" } }, required: ["orderId"] },
@@ -21,10 +21,10 @@ const fixture: RegistryResponse = {
       sync: { maxMs: 1000, onTimeout: "fail" },
       idempotency: { supported: false, required: false },
       cache: { enabled: false },
-      deprecated: true, sunset: "2026-06-01", replacement: "v2:orders.getItem",
+      deprecated: true, sunset: "2026-06-01", replacement: "orders.getItem:v2",
     },
     {
-      op: "v2:orders.getItem",
+      op: "orders.getItem:v2",
       executionModel: "sync",
       sideEffecting: false,
       argsSchema: { type: "object", properties: { orderId: { type: "string" } }, required: ["orderId"] },
@@ -39,8 +39,8 @@ const fixture: RegistryResponse = {
 
 test("generateClientTypes emits an Operations map keyed by op name", () => {
   const out = generateClientTypes(fixture)
-  expect(out).toContain('"v1:orders.getItem"')
-  expect(out).toContain('"v2:orders.getItem"')
+  expect(out).toContain('"orders.getItem:v1"')
+  expect(out).toContain('"orders.getItem:v2"')
   expect(out).toContain("type Operations")
 })
 
@@ -54,7 +54,7 @@ test("deprecated ops carry @deprecated JSDoc with sunset and replacement", () =>
   const out = generateClientTypes(fixture)
   expect(out).toMatch(/@deprecated/)
   expect(out).toContain("2026-06-01")
-  expect(out).toContain("v2:orders.getItem")
+  expect(out).toContain("orders.getItem:v2")
 })
 
 test("generates a typed call function declaration", () => {
