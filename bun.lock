@@ -25,7 +25,7 @@
     },
     "packages/server": {
       "name": "@opencall/server",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "bin": {
         "opencall-generate-error-catalog": "./dist/cli/generate-error-catalog.js",
         "opencall-generate-ops": "./dist/cli/generate-ops.js",

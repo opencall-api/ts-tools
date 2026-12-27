@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.1 — 2026-12-28
+
+### Security
+- A JSDoc tag with no value took the next line as its value. A bare tag such as `@deprecated` directly above `@security` removed the operation's scopes from the registry. Regenerate and check any registry built from files with bare tags.
+
+### Changed
+- A bare `@security` is an error. It used to mean that no scope is needed.
+- A cache TTL that is not a whole number of seconds is an error. `5m` was read as 5 seconds.
+
+### Fixed
+- `opencall-generate-server-registry` dropped `@telemetry`, `@idempotency`, `@stream` and `@cache none`, and replaced `@cacheTtl 0` with `@ttl`. A generated registry now matches the one that `buildRegistry()` builds. `--check` reports files that need regenerating.
+- `opencall-generate-server-registry` wrote imports without a leading `./` when the output file is above the operations directory, so they did not resolve.
+- `@telemetry` and `@stream` kept only the first item of a comma-separated list.
+
 ## 0.5.0 — 2026-06-05
 
 ### Added

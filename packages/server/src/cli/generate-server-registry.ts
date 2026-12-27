@@ -15,6 +15,13 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, dirname, extname, basename } from "node:path";
 import { parseJSDoc } from "../jsdoc.js";
+import {
+  checkSecurityTag,
+  parseCacheTtl,
+  parseIdempotencyPolicy,
+  parseStreamPolicy,
+  parseTelemetryPolicy,
+} from "../registry.js";
 
 interface CliArgs {
   opsDir: string;
@@ -96,16 +103,22 @@ function tagsToMetaLines(tags: Record<string, string>): string[] {
 
   if (tags.security) lines.push(`security: ${JSON.stringify(tags.security)}`);
 
+  if (tags.cache) lines.push(`cache: ${JSON.stringify(tags.cache)}`);
   if (tags.cache && tags.cache !== "none") {
-    lines.push(`cache: ${JSON.stringify(tags.cache)}`);
-
-    const cacheTtl = tags.cacheTtl
-      ? parseInt(tags.cacheTtl, 10)
-      : !isNaN(ttl) ? ttl : NaN;
-    if (!isNaN(cacheTtl) && cacheTtl > 0) lines.push(`cacheTtl: ${cacheTtl}`);
+    const cacheTtl = parseCacheTtl(tags);
+    if (cacheTtl !== undefined) lines.push(`cacheTtl: ${cacheTtl}`);
     if (tags.cacheVary) lines.push(`cacheVary: ${JSON.stringify(tags.cacheVary)}`);
     if (tags.cacheTags) lines.push(`cacheTags: ${JSON.stringify(tags.cacheTags)}`);
   }
+
+  const telemetry = parseTelemetryPolicy(tags);
+  if (telemetry) lines.push(`telemetry: ${JSON.stringify(telemetry)}`);
+
+  const idempotency = parseIdempotencyPolicy(tags, tags.flags?.includes("sideEffecting") ?? false);
+  if (idempotency) lines.push(`idempotency: ${JSON.stringify(idempotency)}`);
+
+  const stream = parseStreamPolicy(tags);
+  if (stream) lines.push(`stream: ${JSON.stringify(stream)}`);
 
   if (tags.flags) lines.push(`flags: ${JSON.stringify(tags.flags)}`);
   if (tags.sunset) lines.push(`sunset: ${JSON.stringify(tags.sunset)}`);
@@ -131,12 +144,15 @@ function buildContent(opsDir: string, out: string, ext: string): { content: stri
   }
 
   const ops: OpEntry[] = [];
-  const relBase = relative(dirname(out), opsDir).replace(/\\/g, "/") || ".";
+  // An import without a leading "./" would name a package.
+  const relPath = relative(dirname(out), opsDir).replace(/\\/g, "/");
+  const relBase = relPath === "" ? "." : relPath.startsWith(".") ? relPath : `./${relPath}`;
 
   for (const file of files) {
     const source = readFileSync(join(opsDir, file), "utf-8");
     const tags = parseJSDoc(source);
     if (!tags.op) continue;
+    checkSecurityTag(tags);
 
     const stem = basename(file, ext);
     ops.push({
