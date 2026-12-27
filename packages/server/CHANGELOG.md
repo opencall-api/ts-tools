@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-06-05
 
 ### Added
 - `buildErrorCatalog()` and `buildErrorCatalogFromModules()` for serializing OpenCALL error class metadata into the `/.well-known/errors` response shape.
 - `opencall-generate-error-catalog` CLI for build-time error catalog JSON generation and `--check` drift detection.
+
+### Fixed
+- Updated operation examples and test fixtures to use version suffixes such as `orders.getItem:v1`.
+- Derive the default telemetry span name from the operation name rather than the version suffix.
 
 ## 0.4.1 — 2026-05-29
 

@@ -1,6 +1,6 @@
 {
   "name": "@opencall/types",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "OpenCALL canonical Zod schemas and types for the request/response envelope, registry, and error contract",
   "type": "module",
   "main": "dist/index.js",
