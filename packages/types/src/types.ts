@@ -32,6 +32,12 @@ export interface CachePolicy {
   tags?: string[];
 }
 
+/** Declares that a read-only operation can also be invoked with GET. */
+export interface GetPolicy {
+  /** Argument names, in the order they follow the version in the address. */
+  path: string[];
+}
+
 export interface TelemetryPolicy {
   spanName: string;
   attributes?: string[];
@@ -89,6 +95,8 @@ export interface RegistryEntry {
   sync?: SyncPolicy;
   idempotency?: IdempotencyPolicy;
   cache?: CachePolicy;
+  /** Present when the operation allows GET /ops/{path}/{version}/{arg}... */
+  get?: GetPolicy;
   telemetry?: TelemetryPolicy;
   stream?: StreamPolicy;
   ttlSeconds?: number;

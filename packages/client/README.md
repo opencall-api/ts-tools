@@ -17,6 +17,7 @@ bun add @opencall/client @opencall/types
 ## Surface
 
 - `call(op, args, ctx?, options?)` — POST `/call`, returns the response envelope.
+- `callGet(op, args, get, options?)` — `GET` for a read-only operation that allows it, so browsers and CDNs can cache the result. `get` is the operation's `get` block from the registry, e.g. `{ path: ["itemId"] }`. Falls back to `call()` when the arguments cannot go in an address.
 - `callAndWait(op, args, ctx?, options?)` — same but polls async responses to terminal state.
 - `retrieveChunked(requestId, options)` — pulls chunks with checksum chain validation, returns concatenated bytes.
 - `subscribeStream(op, args, ctx?, options?)` — returns the stream descriptor (transport, location, auth) for the caller to connect to.

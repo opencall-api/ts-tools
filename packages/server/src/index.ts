@@ -28,6 +28,7 @@ export {
   type SerializedOpenCallError,
   type OperationResult,
   type OperationModule,
+  type GetPolicy,
   type RegistryEntry,
   type RegistryResponse,
 } from "@opencall/types"
@@ -56,6 +57,18 @@ export {
   buildErrorCatalog,
   buildErrorCatalogFromModules,
 } from "./error-catalog.js"
+
+export {
+  handleGet,
+  matchGet,
+  formatGetResponse,
+  checkAddressing,
+  type AuthorizeResult,
+  type FormatGetOptions,
+  type GetMatch,
+  type GetResponse,
+  type HandleGetOptions,
+} from "./get.js"
 
 export {
   validateEnvelope,

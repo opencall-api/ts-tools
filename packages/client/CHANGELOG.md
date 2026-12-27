@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-28
+
+### Added
+- `callGet()` invokes a read-only operation with `GET`, so browsers and CDNs can cache it, and falls back to `POST /call` when the arguments cannot go in an address. `getAddress()` returns the address alone.
+
+### Changed
+- Bumped `@opencall/types` dependency to `^0.4.0`.
+
 ## 0.2.2 — 2026-06-05
 
 ### Docs

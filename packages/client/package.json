@@ -1,6 +1,6 @@
 {
   "name": "@opencall/client",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "OpenCALL client — the thin call() function plus polling, streaming, chunked retrieval, and a codegen CLI",
   "type": "module",
   "main": "dist/index.js",
@@ -21,7 +21,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@opencall/types": "^0.3.0"
+    "@opencall/types": "^0.4.0"
   },
   "peerDependencies": {
     "typescript": "^5"

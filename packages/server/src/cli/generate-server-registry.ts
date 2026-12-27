@@ -18,6 +18,7 @@ import { parseJSDoc } from "../jsdoc.js";
 import {
   checkSecurityTag,
   parseCacheTtl,
+  parseGetPath,
   parseIdempotencyPolicy,
   parseStreamPolicy,
   parseTelemetryPolicy,
@@ -110,6 +111,9 @@ function tagsToMetaLines(tags: Record<string, string>): string[] {
     if (tags.cacheVary) lines.push(`cacheVary: ${JSON.stringify(tags.cacheVary)}`);
     if (tags.cacheTags) lines.push(`cacheTags: ${JSON.stringify(tags.cacheTags)}`);
   }
+
+  const get = parseGetPath(tags.get);
+  if (get) lines.push(`get: ${JSON.stringify(get)}`);
 
   const telemetry = parseTelemetryPolicy(tags);
   if (telemetry) lines.push(`telemetry: ${JSON.stringify(telemetry)}`);
