@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 — 2026-12-28
+
+### Added
+- `GET` for read-only operations: `handleGet()`, and its parts `matchGet()` and `formatGetResponse()`.
+- `@get` tag and `ModuleMeta.get`. The registry builders throw when an operation that declares it breaks one of the spec's rules. `checkAddressing()` runs the same checks on a registry entry.
+
+### Changed
+- On a service that lists `"path"` in `endpoints`, the registry builders throw for an operation name with a segment that looks like a version (`a.v1:v1`), because its address is ambiguous.
+- Bumped `@opencall/types` dependency to `^0.4.0`.
+
 ## 0.5.1 — 2026-12-28
 
 ### Security

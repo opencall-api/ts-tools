@@ -103,7 +103,7 @@ export function validateArgs(
  * with an OP_REMOVED error if the sunset date has passed.
  */
 export function checkSunset(
-  operation: OperationModule,
+  operation: Pick<OperationModule, "sunset" | "replacement">,
   opName: string,
   requestId: string,
   sessionId?: string
