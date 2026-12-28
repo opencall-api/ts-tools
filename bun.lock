@@ -12,9 +12,9 @@
     },
     "packages/client": {
       "name": "@opencall/client",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "bin": {
-        "opencall-codegen": "./dist/cli/codegen.js",
+        "opencall-codegen": "dist/cli/codegen.js",
       },
       "dependencies": {
         "@opencall/types": "^0.4.0",
@@ -25,11 +25,11 @@
     },
     "packages/server": {
       "name": "@opencall/server",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "bin": {
-        "opencall-generate-error-catalog": "./dist/cli/generate-error-catalog.js",
-        "opencall-generate-ops": "./dist/cli/generate-ops.js",
-        "opencall-generate-server-registry": "./dist/cli/generate-server-registry.js",
+        "opencall-generate-error-catalog": "dist/cli/generate-error-catalog.js",
+        "opencall-generate-ops": "dist/cli/generate-ops.js",
+        "opencall-generate-server-registry": "dist/cli/generate-server-registry.js",
       },
       "dependencies": {
         "@opencall/types": "^0.4.0",
@@ -44,7 +44,7 @@
     },
     "packages/types": {
       "name": "@opencall/types",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "devDependencies": {
         "zod": "^4.4.3",
       },

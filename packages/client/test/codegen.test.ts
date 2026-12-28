@@ -7,7 +7,7 @@ import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 
 const fixture: RegistryResponse = {
-  callVersion: "2026-02-10",
+  callVersion: "2026-12-28",
   schemaHash: "sha256:test",
   endpoints: ["rpc"],
   operations: [
@@ -68,7 +68,7 @@ test("opencall-codegen reads a local JSON registry and writes a .d.ts", async ()
   const inFile = join(dir, "ops.json")
   const outFile = join(dir, "out.d.ts")
   await writeFile(inFile, JSON.stringify({
-    callVersion: "2026-02-10",
+    callVersion: "2026-12-28",
     schemaHash: "sha256:test",
     endpoints: ["rpc"],
     operations: [{

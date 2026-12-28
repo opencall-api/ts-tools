@@ -58,7 +58,7 @@ Errors created by `defineError()` serialize OpenCALL-specific fields through `to
 
 ## OpenCALL spec compatibility
 
-This package targets OpenCALL spec `callVersion: 2026-02-10`. See the canonical site for spec history and migration notes.
+This package targets OpenCALL spec `callVersion: 2026-12-28`. See the canonical site for spec history and migration notes.
 
 ## License
 

@@ -22,6 +22,9 @@ import type {
   TelemetryPolicy,
 } from "@opencall/types";
 
+/** The OpenCALL spec version this package implements. */
+export const SPEC_VERSION = "2026-12-28";
+
 /** Replaceable runtime dependencies for non-Node environments (e.g. Bun, Deno) */
 export interface RuntimeAdapters {
   /** Read a file as UTF-8 string. Defaults to node:fs readFileSync. */
@@ -38,7 +41,7 @@ export interface RuntimeAdapters {
 export interface BuildRegistryOptions {
   /** Absolute path to the directory containing operation .ts files */
   opsDir: string;
-  /** OpenCALL version string (defaults to env CALL_VERSION or "2026-02-10") */
+  /** OpenCALL version string (defaults to env CALL_VERSION, then SPEC_VERSION) */
   callVersion?: string;
   /** Invocation forms supported by the service (defaults to ["rpc"]) */
   endpoints?: RegistryEndpoint[];
@@ -434,7 +437,7 @@ export async function buildRegistry(
 ): Promise<BuildRegistryResult> {
   const { opsDir, endpoints = ["rpc"], errorsUrl, ext = ".ts" } = options;
   const callVersion =
-    options.callVersion ?? process.env.CALL_VERSION ?? "2026-02-10";
+    options.callVersion ?? process.env.CALL_VERSION ?? SPEC_VERSION;
 
   const readFile = options.runtime?.readFileSync ?? nodeReadFileSync;
   const readDir = options.runtime?.readdirSync ?? nodeReaddirSync;
@@ -507,7 +510,7 @@ export function buildRegistryFromModules(
   },
 ): BuildRegistryResult {
   const callVersion =
-    options?.callVersion ?? process.env.CALL_VERSION ?? "2026-02-10";
+    options?.callVersion ?? process.env.CALL_VERSION ?? SPEC_VERSION;
   const endpoints = options?.endpoints ?? ["rpc"];
   const errorsUrl = options?.errorsUrl;
   const hashCreate = options?.createHash ?? nodeCreateHash;

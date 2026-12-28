@@ -52,7 +52,7 @@ The generated `.d.ts` augments the `call` declaration with operation-specific ar
 
 ## OpenCALL spec compatibility
 
-This package targets OpenCALL spec `callVersion: 2026-02-10`. The `@opencall/types` peer dependency declares the same.
+This package targets OpenCALL spec `callVersion: 2026-12-28`. The `@opencall/types` peer dependency declares the same.
 
 ## License
 
