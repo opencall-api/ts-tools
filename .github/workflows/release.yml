@@ -74,6 +74,8 @@ jobs:
       - name: Test
         run: bun test
 
-      - name: Publish
+      # Staged: a maintainer approves the version with 2FA before it goes live.
+      # Needs npm 11.15 or later.
+      - name: Publish to staging
         working-directory: packages/${{ steps.pkg.outputs.name }}
-        run: npm publish --provenance --access public --no-workspaces
+        run: npm stage publish --provenance --access public --no-workspaces
