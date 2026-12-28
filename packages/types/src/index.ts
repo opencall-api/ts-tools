@@ -35,6 +35,7 @@ export type {
 export type {
   CachePolicy,
   ExecutionModel,
+  GetPolicy,
   IdempotencyPolicy,
   MediaSchemaEntry,
   OperationResult,

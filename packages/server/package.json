@@ -1,6 +1,6 @@
 {
   "name": "@opencall/server",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "OpenCALL server tooling — registry builder, JSDoc operation discovery, dispatcher helpers, runtime payload validation",
   "type": "module",
   "main": "dist/index.js",
@@ -29,7 +29,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@opencall/types": "^0.3.0"
+    "@opencall/types": "^0.4.0"
   },
   "peerDependencies": {
     "typescript": "^5",

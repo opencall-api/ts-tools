@@ -33,28 +33,8 @@ export async function call(
   ctx?: CallContext,
   options?: CallOptions,
 ): Promise<ResponseEnvelope> {
-  // Resolve endpoint
-  let endpoint = options?.endpoint
-  if (!endpoint) {
-    const origin = (globalThis as { location?: { origin?: string } }).location?.origin
-    if (origin) {
-      endpoint = origin
-    } else {
-      throw new Error(
-        "call: no endpoint provided and no global location available; supply options.endpoint",
-      )
-    }
-  }
-
-  // Resolve token
-  let resolvedToken: string | undefined
-  if (options?.token !== undefined) {
-    if (typeof options.token === "function") {
-      resolvedToken = await options.token()
-    } else {
-      resolvedToken = options.token
-    }
-  }
+  const endpoint = resolveEndpoint(options)
+  const resolvedToken = await resolveToken(options)
 
   // Build context with guaranteed requestId
   const resolvedCtx: CallContext & { requestId: string } = {
@@ -82,6 +62,26 @@ export async function call(
     body: JSON.stringify(envelope),
   })
 
+  return readEnvelope(response, options)
+}
+
+export function resolveEndpoint(options?: CallOptions): string {
+  if (options?.endpoint) return options.endpoint
+  const origin = (globalThis as { location?: { origin?: string } }).location?.origin
+  if (origin) return origin
+  throw new Error(
+    "call: no endpoint provided and no global location available; supply options.endpoint",
+  )
+}
+
+export async function resolveToken(options?: CallOptions): Promise<string | undefined> {
+  return typeof options?.token === "function" ? options.token() : options?.token
+}
+
+export async function readEnvelope(
+  response: Response,
+  options?: CallOptions,
+): Promise<ResponseEnvelope> {
   const json = await response.json() as unknown
 
   // Defensive parsing when requested

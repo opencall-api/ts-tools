@@ -6,6 +6,7 @@ import {
 import { join, extname } from "node:path";
 import { createHash as nodeCreateHash } from "node:crypto";
 import { parseJSDoc } from "./jsdoc.js";
+import { acceptsOnlyStrings, checkAddressing } from "./get.js";
 import type {
   CachePolicy,
   ExecutionModel,
@@ -61,6 +62,8 @@ export interface ModuleMeta {
   cacheTtl?: number;
   cacheVary?: string[] | string;
   cacheTags?: string[] | string;
+  /** Argument names that follow the version in a GET address, in order. Empty for no arguments. */
+  get?: string[];
   idempotency?: Partial<IdempotencyPolicy>;
   telemetry?: Partial<TelemetryPolicy>;
   stream?: StreamPolicy;
@@ -106,6 +109,7 @@ interface RegistryModuleShape {
   handler: OperationModule["handler"];
   mediaSchema?: MediaSchemaEntry[];
   frameSchema?: z.ZodType;
+  requiresAuth?: boolean;
 }
 
 // ── Shared helpers ───────────────────────────────────────────────────────
@@ -273,10 +277,17 @@ export function parseStreamPolicy(tags: Record<string, string | undefined>): Str
   };
 }
 
+/** `@get itemId locale`, or `@get` alone for an operation that takes no arguments */
+export function parseGetPath(value: string | undefined): string[] | undefined {
+  if (value === undefined) return undefined;
+  return splitList(value);
+}
+
 /** Build a RegistryEntry from a module's Zod schemas and parsed metadata tags */
 function buildEntry(
   mod: RegistryModuleShape,
   tags: Record<string, string | undefined>,
+  endpoints: RegistryEndpoint[],
 ): RegistryEntry {
   const executionModel = (tags["execution"] as ExecutionModel | undefined) ?? "sync";
   const sideEffecting = tags["flags"]?.includes("sideEffecting") ?? false;
@@ -285,6 +296,7 @@ function buildEntry(
   const telemetry = parseTelemetryPolicy(tags);
   const stream = parseStreamPolicy(tags);
   const idempotency = parseIdempotencyPolicy(tags, sideEffecting);
+  const getPath = parseGetPath(tags["get"]);
 
   const entry: RegistryEntry = {
     op: tags["op"]!,
@@ -300,6 +312,7 @@ function buildEntry(
     ...(executionModel === "sync" && { sync: parseSyncPolicy(tags) }),
     ...(idempotency && { idempotency }),
     ...(cache && { cache }),
+    ...(getPath && { get: { path: getPath } }),
     ...(telemetry && { telemetry }),
     ...(stream && { stream }),
   };
@@ -313,6 +326,32 @@ function buildEntry(
   }
   if (tags["sunset"]) entry.sunset = tags["sunset"];
   if (tags["replacement"]) entry.replacement = tags["replacement"];
+
+  const problems = checkAddressing(entry, endpoints);
+  if (getPath) {
+    // The published schema describes args after parsing. A pipe can take
+    // something else in, and an address can only carry strings.
+    const input = z.toJSONSchema(mod.args, { io: "input" }) as Record<string, unknown>;
+    const properties = (input["properties"] ?? {}) as Record<string, Record<string, unknown>>;
+    for (const name of getPath) {
+      const schema = properties[name];
+      if (schema && Object.keys(schema).length > 0 && !acceptsOnlyStrings(schema, input)) {
+        const problem = `get names "${name}", whose schema accepts more than strings`;
+        if (!problems.includes(problem)) problems.push(problem);
+      }
+    }
+  }
+  if (getPath && tags["cache"] === "server") {
+    // "server" picks a scope from @security, and can pick public. That scope
+    // decides who a CDN serves once GET is allowed, so it has to be chosen.
+    problems.push('get needs an explicit cache scope: "public", "private" or "tenant", not "server"');
+  }
+  if (getPath && mod.requiresAuth && cache?.enabled && cache.scope === "public") {
+    problems.push("get with a public cache is served without an auth check, but requiresAuth is set");
+  }
+  if (problems.length > 0) {
+    throw new Error(`Invalid registry entry ${entry.op}:\n  - ${problems.join("\n  - ")}`);
+  }
 
   return entry;
 }
@@ -416,7 +455,7 @@ export async function buildRegistry(
     const mod = (await import(filePath)) as RegistryModuleShape;
 
     modules.set(tags["op"], buildOpModule(mod, tags));
-    entries.push(buildEntry(mod, tags));
+    entries.push(buildEntry(mod, tags, endpoints));
   }
 
   return finalizeRegistry(entries, modules, callVersion, endpoints, errorsUrl, hashCreate);
@@ -489,6 +528,7 @@ export function buildRegistryFromModules(
       cacheTtl: meta.cacheTtl?.toString(),
       cacheVary: Array.isArray(meta.cacheVary) ? meta.cacheVary.join(",") : meta.cacheVary,
       cacheTags: Array.isArray(meta.cacheTags) ? meta.cacheTags.join(",") : meta.cacheTags,
+      get: meta.get?.join(" "),
       idempotency: meta.idempotency
         ? [
             meta.idempotency.required ? "required" : undefined,
@@ -523,7 +563,7 @@ export function buildRegistryFromModules(
     };
 
     modules.set(meta.op, buildOpModule(mod, tags));
-    entries.push(buildEntry(mod, tags));
+    entries.push(buildEntry(mod, tags, endpoints));
   }
 
   return finalizeRegistry(entries, modules, callVersion, endpoints, errorsUrl, hashCreate);

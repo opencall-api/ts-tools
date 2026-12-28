@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-28
+
+### Added
+- `GetPolicy`, and an optional `get` on `RegistryEntry`, for operations that allow `GET /ops/{path}/{version}/{arg}...`.
+
 ## 0.3.0 — 2026-06-05
 
 ### Added

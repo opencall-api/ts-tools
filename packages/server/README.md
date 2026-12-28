@@ -74,6 +74,42 @@ export async function handler(input: unknown): Promise<OperationResult> {
 }
 ```
 
+## Letting browsers and CDNs cache an operation
+
+An operation that only reads can also allow `GET /ops/{path}/{version}/{arg}...`. Name the arguments that follow the version, in order, with `@get`, or leave it empty when there are none:
+
+```ts
+/**
+ * @op catalog.getItem:v1
+ * @cache public
+ * @cacheTtl 300
+ * @get itemId
+ */
+```
+
+List `"path"` in `endpoints`, and try `handleGet` before your other `GET` routes. It returns `undefined` for anything that is not an operation call, such as polling:
+
+```ts
+const built = await buildRegistry({ opsDir: "./src/operations", endpoints: ["rpc", "path"] })
+
+const res = await handleGet(request, built, {
+  authorize: async (entry, requestId) => {
+    const user = await authenticate(request, entry.authScopes)
+    return user
+      ? { ok: true, context: user } // the handler's second argument
+      : { ok: false, error: { status: 401, body: { requestId, state: "error", error: { code: "AUTH_REQUIRED", message: "Sign in first" } } } }
+  },
+})
+if (res) return new Response(res.body, res)
+```
+
+- **`@cache public` means public.** A CDN serves the result to anyone, and `authorize` is not called. Use `private` or `tenant` for anything that depends on the caller. `@cache server` is refused with `@get`, because it can turn into `public` when there is no `@security`.
+- Arguments have to be strings, and `@get` has to name every required one. An argument with a Zod `.default()` counts as required.
+- If you read credentials from another header as well, such as a cookie, pass `credentialHeaders: ["Cookie"]`.
+- If the API is mounted under a prefix, remove it from `url` first.
+
+The registry builders throw when an operation breaks one of these rules.
+
 ## Cloudflare Workers / edge runtimes (build-time generation)
 
 Edge runtimes lack `node:fs`, so scanning operation files at runtime is not possible. Use `opencall-generate-server-registry` to generate a pre-imported module at build time:
@@ -139,6 +175,8 @@ const errors = buildErrorCatalogFromModules([ordersGetItem])
 - `buildRegistryFromModules` — accept pre-imported modules for edge runtimes. Feed it output from `opencall-generate-server-registry`, not hand-authored metadata.
 - `buildErrorCatalog`, `buildErrorCatalogFromModules` — serialize OpenCALL error class metadata for `/.well-known/errors`.
 - `parseJSDoc` — extract operation metadata from JSDoc. Used internally; exposed for tooling.
+- `handleGet`, `matchGet`, `formatGetResponse` — answer `GET` calls to read-only operations, with caching headers and `304`.
+- `checkAddressing` — check a registry entry against the rules for `GET`.
 - `validateEnvelope`, `validateArgs`, `safeHandlerCall`, `formatResponse`, `checkSunset` — dispatcher building blocks.
 - `isDbConnectionError` — heuristic detection of DB connection failures, returns BACKEND_UNAVAILABLE.
 - All `@opencall/types` exports are re-exported (no need to install `@opencall/types` separately).
