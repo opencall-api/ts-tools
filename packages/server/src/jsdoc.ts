@@ -29,12 +29,14 @@ export function parseJSDoc(sourceText: string): Record<string, string> {
   const block = jsdocMatch[0];
   const tags: Record<string, string> = {};
 
-  const tagPattern = /@(\w+)\s+(.*?)(?:\s*\*\/|\s*$)/gm;
+  // The gap before a value must not cross a line break. If it did, a tag with
+  // no value would take the next line as its value, and hide that line's tag.
+  const tagPattern = /@(\w+)(?:[^\S\r\n]+(.*?))?(?:\s*\*\/|\s*$)/gm;
   let match: RegExpExecArray | null;
 
   while ((match = tagPattern.exec(block)) !== null) {
     const tagName = match[1]!;
-    const tagValue = match[2]!.replace(/\s*\*?\s*$/, "").trim();
+    const tagValue = (match[2] ?? "").replace(/\s*\*?\s*$/, "").trim();
 
     if (tagName in tags) {
       tags[tagName] = `${tags[tagName]} ${tagValue}`;

@@ -130,7 +130,7 @@ function parseSyncPolicy(tags: Record<string, string | undefined>): SyncPolicy {
   };
 }
 
-function parseIdempotencyPolicy(
+export function parseIdempotencyPolicy(
   tags: Record<string, string | undefined>,
   sideEffecting: boolean,
 ): IdempotencyPolicy | undefined {
@@ -160,6 +160,23 @@ function parseIdempotencyPolicy(
   };
 }
 
+/** `@cacheTtl`, or `@ttl` without it. Throws on anything but whole seconds. */
+export function parseCacheTtl(tags: Record<string, string | undefined>): number | undefined {
+  const raw = tags["cacheTtl"] || tags["ttl"];
+  if (!raw) return undefined;
+  if (!/^\d+$/.test(raw)) {
+    throw new Error(`${tags["op"]}: cache ttl must be a whole number of seconds, got "${raw}"`);
+  }
+  return Number(raw);
+}
+
+/** Refuse a bare `@security`, which would otherwise mean that no scope is needed. */
+export function checkSecurityTag(tags: Record<string, string>): void {
+  if (tags["security"] === "") {
+    throw new Error(`${tags["op"]}: @security has no scopes. Name them, or remove the tag`);
+  }
+}
+
 function parseCachePolicy(
   tags: Record<string, string | undefined>,
   authScopes: string[],
@@ -178,11 +195,7 @@ function parseCachePolicy(
 
   const vary = splitList(tags["cacheVary"]);
   const cacheTags = splitList(tags["cacheTags"]);
-  const ttl = tags["cacheTtl"]
-    ? parseInt(tags["cacheTtl"], 10)
-    : tags["ttl"]
-      ? parseInt(tags["ttl"], 10)
-      : 0;
+  const ttl = parseCacheTtl(tags) ?? 0;
 
   return {
     enabled: true,
@@ -193,7 +206,13 @@ function parseCachePolicy(
   };
 }
 
-function parseTelemetryPolicy(
+/** Values of `key=a,b` in a tag. A value runs until the next `key=`, and a key can repeat. */
+function keyedList(raw: string | undefined, key: string): string[] {
+  const pattern = new RegExp(`(?:^|\\s)${key}=(.*?)(?=\\s+\\w+=|$)`, "g");
+  return [...(raw ?? "").matchAll(pattern)].flatMap((m) => splitList(m[1]));
+}
+
+export function parseTelemetryPolicy(
   tags: Record<string, string | undefined>,
 ): TelemetryPolicy | undefined {
   if (!tags["telemetry"] && !tags["telemetryAttributes"] && !tags["telemetrySensitive"]) {
@@ -202,18 +221,16 @@ function parseTelemetryPolicy(
 
   const telemetryTokens = splitList(tags["telemetry"]);
   const spanNameToken = telemetryTokens.find((token) => token.startsWith("span="));
-  const attributesToken = telemetryTokens.find((token) => token.startsWith("attrs="));
-  const sensitiveToken = telemetryTokens.find((token) => token.startsWith("sensitive="));
   const spanName = spanNameToken?.slice(5) ?? tags["telemetry"] ?? tags["op"]?.split(":")[0];
 
   if (!spanName) return undefined;
 
   const attributes = [
-    ...splitList(attributesToken?.slice(6)),
+    ...keyedList(tags["telemetry"], "attrs"),
     ...splitList(tags["telemetryAttributes"]),
   ];
   const sensitive = [
-    ...splitList(sensitiveToken?.slice(10)),
+    ...keyedList(tags["telemetry"], "sensitive"),
     ...splitList(tags["telemetrySensitive"]),
   ];
 
@@ -224,22 +241,20 @@ function parseTelemetryPolicy(
   };
 }
 
-function parseStreamPolicy(tags: Record<string, string | undefined>): StreamPolicy | undefined {
+export function parseStreamPolicy(tags: Record<string, string | undefined>): StreamPolicy | undefined {
   const executionModel = (tags["execution"] as ExecutionModel | undefined) ?? "sync";
   if (executionModel !== "stream") return undefined;
 
   const streamTokens = splitList(tags["stream"]);
-  const transportsToken = streamTokens.find((token) => token.startsWith("transports="));
-  const encodingsToken = streamTokens.find((token) => token.startsWith("encodings="));
   const ttlToken = streamTokens.find((token) => token.startsWith("ttl="));
   const frameIntegrityToken = streamTokens.find((token) => token.startsWith("frameIntegrity="));
 
   const supportedTransports = [
-    ...splitList(transportsToken?.slice(11)),
+    ...keyedList(tags["stream"], "transports"),
     ...splitList(tags["streamTransports"]),
   ];
   const supportedEncodings = [
-    ...splitList(encodingsToken?.slice(10)),
+    ...keyedList(tags["stream"], "encodings"),
     ...splitList(tags["streamEncodings"]),
   ];
   const ttlSeconds = ttlToken
@@ -396,6 +411,7 @@ export async function buildRegistry(
     const tags = parseJSDoc(sourceText);
 
     if (!tags["op"]) continue;
+    checkSecurityTag(tags);
 
     const mod = (await import(filePath)) as RegistryModuleShape;
 
