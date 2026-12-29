@@ -46,6 +46,7 @@ export {
   type RuntimeAdapters,
   type ModuleEntry,
   type ModuleMeta,
+  SPEC_VERSION,
 } from "./registry.js"
 
 export {

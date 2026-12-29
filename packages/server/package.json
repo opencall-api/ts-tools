@@ -1,6 +1,6 @@
 {
   "name": "@opencall/server",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "OpenCALL server tooling — registry builder, JSDoc operation discovery, dispatcher helpers, runtime payload validation",
   "type": "module",
   "main": "dist/index.js",

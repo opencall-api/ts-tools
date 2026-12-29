@@ -193,7 +193,7 @@ const errors = buildErrorCatalogFromModules([ordersGetItem])
 
 ## OpenCALL spec compatibility
 
-This package targets OpenCALL spec `callVersion: 2026-02-10`. The `@opencall/types` peer dependency declares the same.
+This package targets OpenCALL spec `callVersion: 2026-12-28`. The `@opencall/types` peer dependency declares the same.
 
 ## License
 

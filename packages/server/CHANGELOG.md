@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1 — 2026-12-29
+
+### Fixed
+- The default `callVersion` is `2026-12-28`, the spec version that 0.6.0 implements. A service that did not set its own reported `2026-02-10`.
+
+### Added
+- `SPEC_VERSION`, the spec version this package implements.
+
 ## 0.6.0 — 2026-12-28
 
 ### Added

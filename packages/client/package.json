@@ -1,6 +1,6 @@
 {
   "name": "@opencall/client",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "OpenCALL client — the thin call() function plus polling, streaming, chunked retrieval, and a codegen CLI",
   "type": "module",
   "main": "dist/index.js",
